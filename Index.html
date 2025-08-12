@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Powermason Construction — Project Monitoring</title>
+  <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div style="display:flex;gap:16px;align-items:center">
+         <img src="logo.jpg" alt="Company Logo" class="logo">
+        <h1>Powermason Solar Construction</h1>
+        <div class="muted">(Project Monitoring System)</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" id="btnNewProject">New Project</button>
+        <div class="muted">Welcome, Project Manager</div>
+    </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar">
+  <button id="toggleSidebar" class="btn" style="margin-bottom:12px;">
+    ☰ <span class="label">Menu</span>
+    <span class="tooltip">Menu</span>
+  </button>
+  <button class="active" data-section="dashboard">
+    📊 <span class="label">Dashboard</span>
+    <span class="tooltip">Dashboard</span>
+  </button>
+  <button data-section="profiling">
+    📁 <span class="label">Profiling</span>
+    <span class="tooltip">Profiling</span>
+  </button>
+  <button data-section="scheduling">
+    🗓️ <span class="label">Scheduling</span>
+    <span class="tooltip">Scheduling</span>
+  </button>
+  <button data-section="progress">
+    📈 <span class="label">Progress</span>
+    <span class="tooltip">Progress</span>
+  </button>
+  <button data-section="costs">
+    💰 <span class="label">Cost Tracking</span>
+    <span class="tooltip">Cost Tracking</span>
+  </button>
+  <button data-section="reports">
+    📄 <span class="label">Reports</span>
+    <span class="tooltip">Reports</span>
+  </button>
+</nav>
+
+
+
+
+      <main>
+        <!-- Dashboard -->
+        <section id="dashboard" class="grid">
+          <div class="grid cols-3">
+            <div class="card kpi"><div class="muted">Total Budget</div><div class="value" id="totalBudget">₱0</div></div>
+            <div class="card kpi"><div class="muted">Total Spent</div><div class="value" id="totalSpent">₱0</div></div>
+            <div class="card kpi"><div class="muted">Average Progress</div><div class="value" id="avgProgress">0%</div></div>
+          </div>
+
+          <div class="card">
+                      <div class="section-title">Cost Overview (line chart)</div>
+                      <canvas id="costChart" width="800" height="220"></canvas>
+                      <div id="costTooltip" 
+                      style="position:absolute; background:white; padding:4px 8px; 
+                      border-radius:4px; box-shadow:0 2px 6px rgba(0,0,0,0.15); 
+                      font-size:12px; pointer-events:none; display:none;">
+                      
+                    </div>
+            <div class="card">
+              <div class="section-title">Progress Distribution</div>
+              <canvas id="progressChart" width="300" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Active Projects</div>
+            <div style="overflow:auto">
+              <table>
+                <thead>
+                  <tr><th>Project</th><th>Type</th><th>Schedule</th><th>Progress</th><th>Budget</th></tr>
+                </thead>
+                <tbody id="projectsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profiling -->
+        <section id="profiling" style="display:none">
+          <div class="grid cols-3">
+            <div class="card">
+              <div class="section-title">Create / Edit Project (Construction-focused)</div>
+              <form id="frmProject">
+                <div class="space-y">
+                  <div class="form-row"><input type="text" id="pCode" placeholder="Project code (e.g. P-001)" required /><input type="text" id="pName" placeholder="Project title" required /></div>
+                  <input type="text" id="pType" placeholder="Project type (infrastructure, building, renovation)" />
+                  <textarea id="pDesc" placeholder="Project description, goals and deliverables"></textarea>
+                  <div class="form-row"><input type="text" id="pLocation" placeholder="Site address" /><input type="text" id="pCoords" placeholder="Coordinates (lat,lng)" /></div>
+                  <div class="form-row"><input type="text" id="pClient" placeholder="Client name" /><input type="text" id="pClientContact" placeholder="Client contact" /></div>
+                  <div class="form-row"><input type="text" id="pContractor" placeholder="Contractor / subcontractor" /><input type="date" id="pStart" placeholder="Start date" /></div>
+                  <div class="form-row"><input type="date" id="pEnd" placeholder="Target completion date" /><input type="number" id="pBudget" placeholder="Initial approved budget" /></div>
+                  <textarea id="pScope" placeholder="Scope & acceptance criteria / key milestones (comma separated)"></textarea>
+                  <textarea id="pStakeholders" placeholder="Stakeholders (name:role, comma separated)"></textarea>
+                  <textarea id="pResources" placeholder="Initial resources: manpower, major equipment, key materials (comma separated)"></textarea>
+                  <div class="form-row"><input type="text" id="pPermits" placeholder="Permit numbers / clearance info" /><input type="text" id="pSafety" placeholder="Safety/Environmental notes" /></div>
+                  <div style="text-align:right">
+                    <button class="btn primary" type="submit">Save Project</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="card" style="grid-column: span 2">
+              <div class="section-title">Project List (click to view details)</div>
+              <div id="projectList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Scheduling -->
+        <section id="scheduling" style="display:none">
+          <div class="grid cols-3">
+            <div class="card">
+              <div class="section-title">Add Task / WBS</div>
+              <form id="frmTask">
+                <div class="space-y">
+                  <select id="taskProject"></select>
+                  <input type="text" id="taskId" placeholder="Task ID (WBS) e.g. 1.1" />
+                  <input type="text" id="taskName" placeholder="Task description" />
+                  <div class="form-row"><input type="date" id="taskStart" /><input type="date" id="taskEnd" /></div>
+                  <input type="text" id="taskDeps" placeholder="Dependencies (comma separated task IDs)" />
+                  <input type="text" id="taskManpower" placeholder="Assigned manpower" />
+                  <input type="text" id="taskEquipment" placeholder="Assigned equipment" />
+                  <div style="text-align:right"><button class="btn success" type="submit">Add Task</button></div>
+                </div>
+              </form>
+            </div>
+            <div class="card" style="grid-column: span 2">
+              <div class="section-title">Task Board & Critical Path</div>
+              <div id="taskBoard"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Progress -->
+        <section id="progress" style="display:none">
+          <div id="progressArea" class="space-y"></div>
+        </section>
+
+        <!-- Cost Tracking -->
+        <section id="costs" style="display:none">
+          <div class="grid cols-3">
+            <div class="card">
+              <div class="section-title">Budget / Expense</div>
+              <form id="frmCost">
+                <div class="form-row">
+                  <select id="costProject"></select>
+                  <select id="costCategory"><option value="labor">Labor</option><option value="materials">Materials</option><option value="equipment">Equipment</option><option value="overhead">Overhead</option></select>
+                  <input type="text" id="costDesc" placeholder="Description" />
+                  <input type="number" id="costAmount" placeholder="Amount" />
+                </div>
+                <div style="text-align:right;margin-top:8px"><button class="btn warn" type="submit">Record Expense</button></div>
+              </form>
+            </div>
+            <div class="card" style="grid-column: span 2">
+              <div class="section-title">Ledger & Variance</div>
+              <div id="ledger"></div>
+
+              <div class="card" style="margin-top:12px">
+                <div class="section-title">Budget vs Expenses</div>
+                <div id="budgetSummary"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports -->
+        <section id="reports" style="display:none">
+          <div class="card">
+            <div class="section-title">Automatic Report Generation</div>
+            <p class="muted">Download consolidated CSV / HTML report for selected projects. You can also print (PDF) from the report preview.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <select id="reportProject"><option value="all">All projects</option></select>
+              <select id="reportRange"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+              <button class="btn primary" id="btnExportCSV">Export CSV</button>
+              <button class="btn" id="btnExportHTML">Export HTML (Printable)</button>
+              <button class="btn" id="btnPreviewReport">Preview & Print</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="section-title">Scheduled Reports (store settings)</div>
+            <div class="muted" id="scheduledList"></div>
+            <div style="margin-top:8px"><button class="btn success" id="btnSaveSchedule">Save Schedule Settings (local)</button></div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="section-title">Quick Summary</div>
+            <div id="quickSummary" class="muted"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="section-title">Key Performance Indicators</div>
+    <div id="kpiContainer"></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="section-title">Project List</div>
+    <div id="projectList"></div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="section-title">Task Selectors</div>
+    <div id="taskSelectors"></div>
+
+    <div class="card" style="margin-top:12px; grid-column: span 3;">
+  <div class="section-title">Project Health History</div>
+  <div id="healthHistory" class="muted">Select a project to view its health history.</div>
+  <canvas id="healthChart" width="800" height="250" style="margin-top:12px;"></canvas>
+</div>
+
+
+  <div class="card" style="margin-top:12px">
+  <div class="section-title">Project Health Dashboard</div>
+  <div id="projectHealth"></div>
+</div>
+
+  <footer>
+    <div class="muted" style="text-align:center;padding:8px">
+      © 2023 Powermason Construction. All rights reserved.
+    </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

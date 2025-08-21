@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cost Tracking – POWERMASON SOLAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { overflow: hidden; background: #f9fafb; }
+    .app-shell { height: 100vh; }
+    .sidebar { width: 280px; overflow-y: auto; overflow-x: hidden; }
+    .toolbar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(4px); background: rgba(255,255,255,0.7); border-bottom: 1px solid #f3f4f6; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; border-radius:1rem; border:1px solid #e5e7eb; padding:.5rem .75rem; font-size:.875rem; transition: background .2s, transform .1s; }
+    .btn:hover { background:#f3f4f6; }
+    .card { background:#fff; border:1px solid #f3f4f6; border-radius:1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .badge { display:inline-flex; align-items:center; border-radius:9999px; padding:.125rem .5rem; font-size:.75rem; font-weight:500; background:#f3f4f6; }
+    table thead th { position: sticky; top: 0; background: #fff; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="text-gray-800">
+  <div class="app-shell grid grid-cols-[280px_1fr] grid-rows-[auto_1fr]">
+    <header class="toolbar col-span-2 flex items-center justify-between px-5 py-3 bg-white">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-xl bg-orange-600"></div>
+        <h1 class="text-xl font-semibold tracking-tight">POWERMASON SOLAR</h1>
+        <span class="badge">Project Monitoring System</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="relative">
+          <button id="notifBtn" class="relative focus:outline-none">
+            <span class="material-icons text-gray-600">notifications</span>
+            <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">3</span>
+          </button>
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
+            <div class="p-3 border-b font-semibold">Notifications</div>
+            <ul id="notifList" class="max-h-64 overflow-y-auto">
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">🔧 Task "Foundation Works" updated</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">📊 Monthly cost report ready</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">✅ Milestone achieved: 50% completion</li>
+            </ul>
+            <div class="p-2 text-center text-sm text-blue-600 border-t cursor-pointer hover:bg-gray-50">View All</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-1 text-sm text-gray-500">
+          <span class="font-medium">Account:</span>
+          <span id="accountName">Project Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="sidebar row-span-2 pt-20 px-4 border-r border-gray-200 bg-white">
+      <nav class="flex flex-col gap-2">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Modules</h2>
+        <a href="dashboard.html" class="btn justify-between"><span>Dashboard</span><span class="badge">Drag & Drop</span></a>
+        <a href="project_profiling.html" class="btn justify-between"><span>Project Profiling</span><span class="badge">Info</span></a>
+        <a href="scheduling.html" class="btn justify-between"><span>Scheduling</span><span class="badge">Tasks</span></a>
+        <a href="progress.html" class="btn justify-between"><span>Progress</span><span class="badge">% Done</span></a>
+        <a href="costTracking.html" class="btn justify-between"><span>Cost Tracking</span><span class="badge">Budget</span></a>
+        <a href="reports.html" class="btn justify-between"><span>Reports</span><span class="badge">PDF/CSV</span></a>
+        <a href="settings.html" class="btn justify-between"><span>Settings</span><span class="badge">Settings</span></a>
+      </nav>
+    </aside>
+
+    <main class="pt-20 p-5 overflow-auto">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="card p-4">
+            <h2 class="text-lg font-semibold mb-2">Budget vs Actual (₱M)</h2>
+            <canvas id="budgetActual" height="300"></canvas>
+          </div>
+          <div class="card p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-lg font-semibold">Expense Items</h2>
+              <div class="flex gap-2">
+                <button id="addExpenseDemo" class="btn">Add Demo Expense</button>
+                <button id="exportExpensesCsv" class="btn">Export CSV</button>
+              </div>
+            </div>
+            <div class="overflow-auto max-h-[50vh]">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left border-b">
+                    <th class="p-2">Date</th><th class="p-2">Category</th><th class="p-2">Description</th><th class="p-2">Amount (₱)</th><th class="p-2">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTbody"></tbody>
+                <tfoot>
+                  <tr class="border-t font-semibold">
+                    <td class="p-2" colspan="3">Total</td>
+                    <td class="p-2" id="expensesTotal">₱0</td>
+                    <td class="p-2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_EXP = 'pms-expenses';
+    function getExpenses(){ return JSON.parse(localStorage.getItem(STORAGE_EXP) || '[]'); }
+    function setExpenses(a){ localStorage.setItem(STORAGE_EXP, JSON.stringify(a)); }
+
+    function renderExpenses(){
+      const tbody = document.getElementById('expensesTbody');
+      const data = getExpenses();
+      tbody.innerHTML = data.map((e,i)=>`
+        <tr class="border-b">
+          <td class="p-2">${e.date}</td>
+          <td class="p-2">${e.category}</td>
+          <td class="p-2">${e.description}</td>
+          <td class="p-2">₱${Number(e.amount||0).toLocaleString()}</td>
+          <td class="p-2"><button class="btn text-xs" onclick="deleteExpense(${i})">Delete</button></td>
+        </tr>
+      `).join('') || '<tr><td class="p-2 text-sm text-gray-500" colspan="5">No expenses yet.</td></tr>';
+      const total = data.reduce((s,e)=> s + Number(e.amount||0), 0);
+      document.getElementById('expensesTotal').textContent = '₱' + total.toLocaleString();
+    }
+
+    function deleteExpense(i){
+      const d = getExpenses(); d.splice(i,1); setExpenses(d); renderExpenses();
+    }
+
+    document.getElementById('addExpenseDemo').addEventListener('click', () => {
+      const d = getExpenses();
+      d.push({ date: new Date().toISOString().slice(0,10), category: 'Materials', description: 'Steel rebar purchase', amount: 850000 });
+      setExpenses(d);
+      renderExpenses();
+      alert('Demo expense added!');
+    });
+
+    document.getElementById('exportExpensesCsv').addEventListener('click', () => {
+      const rows = [['Date','Category','Description','Amount']];
+      getExpenses().forEach(e => rows.push([e.date,e.category,e.description,e.amount]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'expenses.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    // Budget vs Actual demo
+    const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const budget = [6,7,8,9,9,10,10,10,10,10,10,10];
+    const actual = [6.1,7.2,8.5,9,11.2,12.4,10.1,8.9,9.8,10.7,11.9,14.2];
+    const ctx = document.getElementById('budgetActual').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets: [
+        { label: 'Budget', data: budget, tension: 0.2, fill:false },
+        { label: 'Actual', data: actual, tension: 0.2, fill:false }
+      ]},
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } }, scales:{ y:{ beginAtZero:true } } }
+    });
+
+    renderExpenses();
+  </script>
+
+  <script>
+    // Notifications dropdown logic shared
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('notifBtn');
+      const dd = document.getElementById('notifDropdown');
+      if (!btn || !dd) return;
+      if (btn.contains(e.target)) dd.classList.toggle('hidden');
+      else if (dd && !dd.contains(e.target)) dd.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

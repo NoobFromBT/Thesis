@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scheduling – POWERMASON SOLAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { overflow: hidden; background: #f9fafb; }
+    .app-shell { height: 100vh; }
+    .sidebar { width: 280px; overflow-y: auto; overflow-x: hidden; }
+    .toolbar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(4px); background: rgba(255,255,255,0.7); border-bottom: 1px solid #f3f4f6; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; border-radius:1rem; border:1px solid #e5e7eb; padding:.5rem .75rem; font-size:.875rem; transition: background .2s, transform .1s; }
+    .btn:hover { background:#f3f4f6; }
+    .card { background:#fff; border:1px solid #f3f4f6; border-radius:1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .badge { display:inline-flex; align-items:center; border-radius:9999px; padding:.125rem .5rem; font-size:.75rem; font-weight:500; background:#f3f4f6; }
+    table thead th { position: sticky; top: 0; background: #fff; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="text-gray-800">
+  <div class="app-shell grid grid-cols-[280px_1fr] grid-rows-[auto_1fr]">
+    <header class="toolbar col-span-2 flex items-center justify-between px-5 py-3 bg-white">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-xl bg-orange-600"></div>
+        <h1 class="text-xl font-semibold tracking-tight">POWERMASON SOLAR</h1>
+        <span class="badge">Project Monitoring System</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="relative">
+          <button id="notifBtn" class="relative focus:outline-none">
+            <span class="material-icons text-gray-600">notifications</span>
+            <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">3</span>
+          </button>
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
+            <div class="p-3 border-b font-semibold">Notifications</div>
+            <ul id="notifList" class="max-h-64 overflow-y-auto">
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">🔧 Task "Foundation Works" updated</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">📊 Monthly cost report ready</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">✅ Milestone achieved: 50% completion</li>
+            </ul>
+            <div class="p-2 text-center text-sm text-blue-600 border-t cursor-pointer hover:bg-gray-50">View All</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-1 text-sm text-gray-500">
+          <span class="font-medium">Account:</span>
+          <span id="accountName">Project Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="sidebar row-span-2 pt-20 px-4 border-r border-gray-200 bg-white">
+      <nav class="flex flex-col gap-2">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Modules</h2>
+        <a href="dashboard.html" class="btn justify-between"><span>Dashboard</span><span class="badge">Drag & Drop</span></a>
+        <a href="project_profiling.html" class="btn justify-between"><span>Project Profiling</span><span class="badge">Info</span></a>
+        <a href="scheduling.html" class="btn justify-between"><span>Scheduling</span><span class="badge">Tasks</span></a>
+        <a href="progress.html" class="btn justify-between"><span>Progress</span><span class="badge">% Done</span></a>
+        <a href="costTracking.html" class="btn justify-between"><span>Cost Tracking</span><span class="badge">Budget</span></a>
+        <a href="reports.html" class="btn justify-between"><span>Reports</span><span class="badge">PDF/CSV</span></a>
+        <a href="settings.html" class="btn justify-between"><span>Settings</span><span class="badge">Settings</span></a>
+      </nav>
+    </aside>
+
+    <main class="pt-20 p-5 overflow-auto">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-semibold">Task Editor</h2>
+            <div class="flex gap-2">
+              <button id="resetTask" class="btn">Reset</button>
+              <button id="saveTask" class="btn bg-indigo-50 border-indigo-200">Save Task</button>
+            </div>
+          </div>
+          <form id="taskForm" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input type="hidden" id="taskId" />
+            <label class="text-sm">Task Name
+              <input id="tname" class="w-full border rounded-lg p-2" placeholder="Foundation Works" required>
+            </label>
+            <label class="text-sm">Start
+              <input id="tstart" type="date" class="w-full border rounded-lg p-2">
+            </label>
+            <label class="text-sm">End
+              <input id="tend" type="date" class="w-full border rounded-lg p-2">
+            </label>
+            <label class="text-sm">Status
+              <select id="tstatus" class="w-full border rounded-lg p-2">
+                <option>Pending</option><option>In Progress</option><option>At Risk</option><option>Done</option>
+              </select>
+            </label>
+            <label class="text-sm">Assignee
+              <input id="tassignee" class="w-full border rounded-lg p-2" placeholder="Team A">
+            </label>
+          </form>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="card p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-lg font-semibold">Task List</h2>
+              <button id="exportTasksCsv" class="btn">Export CSV</button>
+            </div>
+            <div class="overflow-auto max-h-[50vh]">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left border-b">
+                    <th class="p-2">Task</th><th class="p-2">Start</th><th class="p-2">End</th>
+                    <th class="p-2">Status</th><th class="p-2">Assignee</th><th class="p-2">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tasksTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card p-4">
+            <h2 class="text-lg font-semibold mb-3">Timeline (Simplified Gantt)</h2>
+            <canvas id="ganttChart" height="300"></canvas>
+            <p class="text-xs text-gray-500 mt-2">Note: This is a simplified timeline using Chart.js horizontal bars.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY_T = 'pms-tasks';
+    const $ = (id) => document.getElementById(id);
+
+    function getTasks(){ return JSON.parse(localStorage.getItem(STORAGE_KEY_T) || '[]'); }
+    function setTasks(arr){ localStorage.setItem(STORAGE_KEY_T, JSON.stringify(arr)); }
+
+    function clearTaskForm(){
+      ['taskId','tname','tstart','tend','tstatus','tassignee'].forEach(id => $(id).value = '');
+      $('tstatus').value = 'Pending';
+    }
+
+    function fillTaskForm(t){
+      $('taskId').value = t.id;
+      $('tname').value = t.name||'';
+      $('tstart').value = t.start||'';
+      $('tend').value = t.end||'';
+      $('tstatus').value = t.status||'Pending';
+      $('tassignee').value = t.assignee||'';
+    }
+
+    function renderTasks(){
+      const tbody = $('tasksTbody');
+      const rows = getTasks().map(t => `
+        <tr class="border-b">
+          <td class="p-2">${t.name||''}</td>
+          <td class="p-2">${t.start||''}</td>
+          <td class="p-2">${t.end||''}</td>
+          <td class="p-2"><span class="badge">${t.status||''}</span></td>
+          <td class="p-2">${t.assignee||''}</td>
+          <td class="p-2">
+            <button class="btn text-xs" onclick='editTask("${t.id}")'>Edit</button>
+            <button class="btn text-xs" onclick='deleteTask("${t.id}")'>Delete</button>
+          </td>
+        </tr>
+      `).join('');
+      tbody.innerHTML = rows || '<tr><td class="p-2 text-sm text-gray-500" colspan="6">No tasks yet.</td></tr>';
+      renderGantt();
+    }
+
+    function editTask(id){
+      const t = getTasks().find(x => x.id === id);
+      if (t) fillTaskForm(t);
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function deleteTask(id){
+      if (!confirm('Delete this task?')) return;
+      setTasks(getTasks().filter(t => t.id !== id));
+      renderTasks();
+    }
+
+    $('resetTask').addEventListener('click', clearTaskForm);
+    $('saveTask').addEventListener('click', () => {
+      const t = {
+        id: $('taskId').value || crypto.randomUUID(),
+        name: $('tname').value.trim(),
+        start: $('tstart').value,
+        end: $('tend').value,
+        status: $('tstatus').value,
+        assignee: $('tassignee').value.trim()
+      };
+      if (!t.name) { alert('Task name required'); return; }
+      const data = getTasks();
+      const idx = data.findIndex(x => x.id === t.id);
+      if (idx>=0) data[idx] = t; else data.push(t);
+      setTasks(data);
+      clearTaskForm();
+      renderTasks();
+      alert('Saved!');
+    });
+
+    function exportTasksCsv(){
+      const rows = [['Task','Start','End','Status','Assignee']];
+      getTasks().forEach(t => rows.push([t.name,t.start,t.end,t.status,t.assignee]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tasks.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    $('exportTasksCsv').addEventListener('click', exportTasksCsv);
+
+    // Simplified Gantt with Chart.js horizontal bars
+    let ganttInstance = null;
+    function dateDiffDays(a,b){
+      const ms = new Date(b) - new Date(a);
+      return Math.max(0, Math.round(ms/86400000));
+    }
+    function renderGantt(){
+      const tasks = getTasks();
+      const labels = tasks.map(t => t.name);
+      const starts = tasks.map(t => new Date(t.start||Date.now()));
+      const durations = tasks.map(t => dateDiffDays(t.start, t.end||t.start||Date.now()));
+      const ctx = document.getElementById('ganttChart').getContext('2d');
+      if (ganttInstance){ ganttInstance.destroy(); }
+      ganttInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{
+          label: 'Duration (days)',
+          data: durations,
+        }]},
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: {
+            label: (context) => {
+              const t = tasks[context.dataIndex];
+              return `${t.start} → ${t.end} • ${durations[context.dataIndex]} days`;
+            }
+          } } },
+          scales: {
+            x: { beginAtZero: true, title: { display: true, text: 'Days' } }
+          }
+        }
+      });
+    }
+
+    // init
+    renderTasks();
+  </script>
+
+  <script>
+    // Notifications dropdown logic shared
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('notifBtn');
+      const dd = document.getElementById('notifDropdown');
+      if (!btn || !dd) return;
+      if (btn.contains(e.target)) dd.classList.toggle('hidden');
+      else if (dd && !dd.contains(e.target)) dd.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

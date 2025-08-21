@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports – POWERMASON SOLAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { overflow: hidden; background: #f9fafb; }
+    .app-shell { height: 100vh; }
+    .sidebar { width: 280px; overflow-y: auto; overflow-x: hidden; }
+    .toolbar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(4px); background: rgba(255,255,255,0.7); border-bottom: 1px solid #f3f4f6; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; border-radius:1rem; border:1px solid #e5e7eb; padding:.5rem .75rem; font-size:.875rem; transition: background .2s, transform .1s; }
+    .btn:hover { background:#f3f4f6; }
+    .card { background:#fff; border:1px solid #f3f4f6; border-radius:1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .badge { display:inline-flex; align-items:center; border-radius:9999px; padding:.125rem .5rem; font-size:.75rem; font-weight:500; background:#f3f4f6; }
+    table thead th { position: sticky; top: 0; background: #fff; }
+  </style>
+  
+</head>
+
+<body class="text-gray-800">
+  <div class="app-shell grid grid-cols-[280px_1fr] grid-rows-[auto_1fr]">
+    <header class="toolbar col-span-2 flex items-center justify-between px-5 py-3 bg-white">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-xl bg-orange-600"></div>
+        <h1 class="text-xl font-semibold tracking-tight">POWERMASON SOLAR</h1>
+        <span class="badge">Project Monitoring System</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="relative">
+          <button id="notifBtn" class="relative focus:outline-none">
+            <span class="material-icons text-gray-600">notifications</span>
+            <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">3</span>
+          </button>
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
+            <div class="p-3 border-b font-semibold">Notifications</div>
+            <ul id="notifList" class="max-h-64 overflow-y-auto">
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">🔧 Task "Foundation Works" updated</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">📊 Monthly cost report ready</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">✅ Milestone achieved: 50% completion</li>
+            </ul>
+            <div class="p-2 text-center text-sm text-blue-600 border-t cursor-pointer hover:bg-gray-50">View All</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-1 text-sm text-gray-500">
+          <span class="font-medium">Account:</span>
+          <span id="accountName">Project Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="sidebar row-span-2 pt-20 px-4 border-r border-gray-200 bg-white">
+      <nav class="flex flex-col gap-2">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Modules</h2>
+        <a href="dashboard.html" class="btn justify-between"><span>Dashboard</span><span class="badge">Drag & Drop</span></a>
+        <a href="project_profiling.html" class="btn justify-between"><span>Project Profiling</span><span class="badge">Info</span></a>
+        <a href="scheduling.html" class="btn justify-between"><span>Scheduling</span><span class="badge">Tasks</span></a>
+        <a href="progress.html" class="btn justify-between"><span>Progress</span><span class="badge">% Done</span></a>
+        <a href="costTracking.html" class="btn justify-between"><span>Cost Tracking</span><span class="badge">Budget</span></a>
+        <a href="reports.html" class="btn justify-between"><span>Reports</span><span class="badge">PDF/CSV</span></a>
+        <a href="settings.html" class="btn justify-between"><span>Settings</span><span class="badge">Settings</span></a>
+      </nav>
+    </aside>
+
+    <main class="pt-20 p-5 overflow-auto">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="card p-4">
+          <h2 class="text-lg font-semibold mb-3">Report Generator</h2>
+          <div class="grid md:grid-cols-3 gap-3">
+            <button id="downloadProjectsCsv" class="btn">Download Projects CSV</button>
+            <button id="downloadTasksCsv" class="btn">Download Tasks CSV</button>
+            <button id="downloadExpensesCsv" class="btn">Download Expenses CSV</button>
+          </div>
+          <p class="text-xs text-gray-500 mt-3">These use the same data you enter in the other modules (localStorage).</p>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Printable Summary</h2>
+            <button onclick="window.print()" class="btn">Print / Save as PDF</button>
+          </div>
+          <div id="summary" class="mt-3 text-sm">
+            <h3 class="font-semibold">Overview</h3>
+            <div id="summaryOverview" class="grid md:grid-cols-3 gap-2"></div>
+            <h3 class="font-semibold mt-3">Recent Tasks</h3>
+            <ul id="summaryTasks" class="list-disc list-inside"></ul>
+            <h3 class="font-semibold mt-3">Latest Expenses</h3>
+            <ul id="summaryExpenses" class="list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function csvDownload(filename, rows){
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById('downloadProjectsCsv').addEventListener('click', () => {
+      const data = JSON.parse(localStorage.getItem('pms-projects')||'[]');
+      const rows = [['Name','Client','Manager','Location','Budget','Timeline','Status','Description']];
+      data.forEach(p => rows.push([p.name,p.client,p.manager,p.location,p.budget,p.timeline,p.status,p.description]));
+      csvDownload('projects.csv', rows);
+    });
+
+    document.getElementById('downloadTasksCsv').addEventListener('click', () => {
+      const data = JSON.parse(localStorage.getItem('pms-tasks')||'[]');
+      const rows = [['Task','Start','End','Status','Assignee']];
+      data.forEach(t => rows.push([t.name,t.start,t.end,t.status,t.assignee]));
+      csvDownload('tasks.csv', rows);
+    });
+
+    document.getElementById('downloadExpensesCsv').addEventListener('click', () => {
+      const data = JSON.parse(localStorage.getItem('pms-expenses')||'[]');
+      const rows = [['Date','Category','Description','Amount']];
+      data.forEach(e => rows.push([e.date,e.category,e.description,e.amount]));
+      csvDownload('expenses.csv', rows);
+    });
+
+    function populateSummary(){
+      const projects = JSON.parse(localStorage.getItem('pms-projects')||'[]');
+      const tasks = JSON.parse(localStorage.getItem('pms-tasks')||'[]');
+      const expenses = JSON.parse(localStorage.getItem('pms-expenses')||'[]');
+
+      const overview = document.getElementById('summaryOverview');
+      overview.innerHTML = (projects.slice(0,3)).map(p => `
+        <div class="p-3 border rounded-lg">
+          <div class="font-medium">${p.name}</div>
+          <div class="text-xs text-gray-500">${p.client} • ${p.location}</div>
+          <div class="text-xs">Budget: ₱${Number(p.budget||0).toLocaleString()}</div>
+          <div class="text-xs">Timeline: ${p.timeline||''}</div>
+          <div class="text-xs">Status: ${p.status||''}</div>
+        </div>
+      `).join('') || '<div class="text-sm text-gray-500">No projects.</div>';
+
+      const taskList = document.getElementById('summaryTasks');
+      taskList.innerHTML = (tasks.slice(-5)).reverse().map(t => `<li>${t.name} — ${t.start} → ${t.end} — <span class="badge">${t.status}</span></li>`).join('')
+        || '<li class="text-sm text-gray-500">No tasks.</li>';
+
+      const expenseList = document.getElementById('summaryExpenses');
+      expenseList.innerHTML = (expenses.slice(-5)).reverse().map(e => `<li>${e.date} — ${e.category}: ₱${Number(e.amount||0).toLocaleString()} — ${e.description}</li>`).join('')
+        || '<li class="text-sm text-gray-500">No expenses.</li>';
+    }
+
+    populateSummary();
+  </script>
+
+  <script>
+    // Notifications dropdown logic shared
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('notifBtn');
+      const dd = document.getElementById('notifDropdown');
+      if (!btn || !dd) return;
+      if (btn.contains(e.target)) dd.classList.toggle('hidden');
+      else if (dd && !dd.contains(e.target)) dd.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

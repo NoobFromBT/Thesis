@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings – POWERMASON SOLAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { overflow: hidden; background: #f9fafb; }
+    .app-shell { height: 100vh; }
+    .sidebar { width: 280px; overflow-y: auto; overflow-x: hidden; }
+    .toolbar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(4px); background: rgba(255,255,255,0.7); border-bottom: 1px solid #f3f4f6; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; border-radius:1rem; border:1px solid #e5e7eb; padding:.5rem .75rem; font-size:.875rem; transition: background .2s, transform .1s; }
+    .btn:hover { background:#f3f4f6; }
+    .card { background:#fff; border:1px solid #f3f4f6; border-radius:1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .badge { display:inline-flex; align-items:center; border-radius:9999px; padding:.125rem .5rem; font-size:.75rem; font-weight:500; background:#f3f4f6; }
+    table thead th { position: sticky; top: 0; background: #fff; }
+  </style>
+  
+</head>
+
+<body class="text-gray-800">
+  <div class="app-shell grid grid-cols-[280px_1fr] grid-rows-[auto_1fr]">
+    <header class="toolbar col-span-2 flex items-center justify-between px-5 py-3 bg-white">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-xl bg-orange-600"></div>
+        <h1 class="text-xl font-semibold tracking-tight">POWERMASON SOLAR</h1>
+        <span class="badge">Project Monitoring System</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="relative">
+          <button id="notifBtn" class="relative focus:outline-none">
+            <span class="material-icons text-gray-600">notifications</span>
+            <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">3</span>
+          </button>
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
+            <div class="p-3 border-b font-semibold">Notifications</div>
+            <ul id="notifList" class="max-h-64 overflow-y-auto">
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">🔧 Task "Foundation Works" updated</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">📊 Monthly cost report ready</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">✅ Milestone achieved: 50% completion</li>
+            </ul>
+            <div class="p-2 text-center text-sm text-blue-600 border-t cursor-pointer hover:bg-gray-50">View All</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-1 text-sm text-gray-500">
+          <span class="font-medium">Account:</span>
+          <span id="accountName">Project Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="sidebar row-span-2 pt-20 px-4 border-r border-gray-200 bg-white">
+      <nav class="flex flex-col gap-2">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Modules</h2>
+        <a href="dashboard.html" class="btn justify-between"><span>Dashboard</span><span class="badge">Drag & Drop</span></a>
+        <a href="project_profiling.html" class="btn justify-between"><span>Project Profiling</span><span class="badge">Info</span></a>
+        <a href="scheduling.html" class="btn justify-between"><span>Scheduling</span><span class="badge">Tasks</span></a>
+        <a href="progress.html" class="btn justify-between"><span>Progress</span><span class="badge">% Done</span></a>
+        <a href="costTracking.html" class="btn justify-between"><span>Cost Tracking</span><span class="badge">Budget</span></a>
+        <a href="reports.html" class="btn justify-between"><span>Reports</span><span class="badge">PDF/CSV</span></a>
+        <a href="settings.html" class="btn justify-between"><span>Settings</span><span class="badge">Settings</span></a>
+      </nav>
+    </aside>
+
+    <main class="pt-20 p-5 overflow-auto">
+      <div class="max-w-3xl mx-auto space-y-6">
+        <div class="card p-4">
+          <h2 class="text-lg font-semibold mb-2">Preferences</h2>
+          <div class="grid md:grid-cols-2 gap-3">
+            <label class="text-sm">Theme
+              <select id="theme" class="w-full border rounded-lg p-2">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
+            <label class="text-sm">Currency
+              <select id="currency" class="w-full border rounded-lg p-2">
+                <option value="PHP">PHP (₱)</option>
+                <option value="USD">USD ($)</option>
+              </select>
+            </label>
+            <label class="text-sm">Date Format
+              <select id="datefmt" class="w-full border rounded-lg p-2">
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+              </select>
+            </label>
+          </div>
+          <div class="mt-3">
+            <button id="saveSettings" class="btn bg-indigo-50 border-indigo-200">Save Settings</button>
+          </div>
+        </div>
+
+        <div class="card p-4">
+          <h2 class="text-lg font-semibold mb-2">Account</h2>
+          <label class="text-sm">Display Name
+            <input id="acctName" class="w-full border rounded-lg p-2" placeholder="Project Manager">
+          </label>
+          <div class="mt-3">
+            <button id="saveAccount" class="btn">Save</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_SET = 'pms-settings';
+    const STORAGE_ACCT = 'pms-account';
+
+    function getSettings(){ return JSON.parse(localStorage.getItem(STORAGE_SET) || '{"theme":"light","currency":"PHP","datefmt":"YYYY-MM-DD"}'); }
+    function setSettings(s){ localStorage.setItem(STORAGE_SET, JSON.stringify(s)); applyTheme(s.theme); }
+
+    function getAccount(){ return JSON.parse(localStorage.getItem(STORAGE_ACCT) || '{"name":"Project Manager"}'); }
+    function setAccount(a){ localStorage.setItem(STORAGE_ACCT, JSON.stringify(a)); document.getElementById('accountName').textContent = a.name; }
+
+    function applyTheme(theme){
+      if (theme === 'dark'){ document.documentElement.classList.add('dark'); }
+      else { document.documentElement.classList.remove('dark'); }
+    }
+
+    // Bind
+    document.getElementById('saveSettings').addEventListener('click', () => {
+      const s = {
+        theme: document.getElementById('theme').value,
+        currency: document.getElementById('currency').value,
+        datefmt: document.getElementById('datefmt').value
+      };
+      setSettings(s);
+      alert('Settings saved!');
+    });
+
+    document.getElementById('saveAccount').addEventListener('click', () => {
+      const a = { name: document.getElementById('acctName').value || 'Project Manager' };
+      setAccount(a);
+      alert('Account saved!');
+    });
+
+    // Init
+    const s = getSettings();
+    document.getElementById('theme').value = s.theme;
+    document.getElementById('currency').value = s.currency;
+    document.getElementById('datefmt').value = s.datefmt;
+    applyTheme(s.theme);
+
+    const a = getAccount();
+    document.getElementById('acctName').value = a.name;
+    document.getElementById('accountName').textContent = a.name;
+  </script>
+
+  <script>
+    // Notifications dropdown logic shared
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('notifBtn');
+      const dd = document.getElementById('notifDropdown');
+      if (!btn || !dd) return;
+      if (btn.contains(e.target)) dd.classList.toggle('hidden');
+      else if (dd && !dd.contains(e.target)) dd.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>

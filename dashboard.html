@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Monitoring System – Starter</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Gridstack CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/gridstack@10.1.2/dist/gridstack.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/gridstack@10.1.2/dist/gridstack-extra.min.css" rel="stylesheet"/>
+
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <style>
+    html, body { height: 100%; }
+    body { overflow: hidden; }
+    .app-shell { height: 100vh; }
+    .sidebar { width: 280px; overflow-y: auto; overflow-x: hidden; }
+    .grid-stack { background: transparent; }
+    .grid-stack-item-content { background: #fff; border-radius: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); padding: 1rem; border: 1px solid #f3f4f6; }
+    .gs-handle-title { cursor: move; }
+    .kpi { font-size: 2.25rem; font-weight: 600; }
+    .badge { display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 500; background: #f3f4f6; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 1rem; border: 1px solid #e5e7eb; padding: 0.5rem 0.75rem; font-size: 0.875rem; transition: background 0.2s, transform 0.1s; }
+    .btn:hover { background: #f9fafb; }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { border-color: #c7d2fe; }
+    .btn-primary:hover { background: #eef2ff; }
+    .toolbar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(4px); background: rgba(255,255,255,0.7); border-bottom: 1px solid #f3f4f6; }
+  </style>
+
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <!-- App Shell -->
+  <div class="app-shell grid grid-cols-[280px_1fr] grid-rows-[auto_1fr]">
+    <!-- Header -->
+    <header class="toolbar col-span-2 flex items-center justify-between px-5 py-3 bg-white">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-xl bg-orange-600"></div>
+        <h1 class="text-xl font-semibold tracking-tight">POWERMASON SOLAR</h1>
+        <span class="badge">Project Monitoring System</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="relative">
+          <button id="notifBtn" class="relative focus:outline-none">
+            <span class="material-icons text-gray-600">notifications</span>
+            <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">3</span>
+          </button>
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
+            <div class="p-3 border-b font-semibold">Notifications</div>
+            <ul id="notifList" class="max-h-64 overflow-y-auto">
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">🔧 Task "Foundation Works" updated</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">📊 Monthly cost report ready</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">✅ Milestone achieved: 50% completion</li>
+            </ul>
+            <div class="p-2 text-center text-sm text-blue-600 border-t cursor-pointer hover:bg-gray-50">View All</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-1 text-sm text-gray-500">
+          <span class="font-medium">Account:</span>
+          <span id="accountName">Project Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar row-span-2 pt-20 px-4 border-r border-gray-200 bg-white">
+      <nav class="flex flex-col gap-2">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Modules</h2>
+        <a href="dashboard.html" class="btn justify-between"><span>Dashboard</span><span class="badge">Drag & Drop</span></a>
+        <a href="project_profiling.html" class="btn justify-between"><span>Project Profiling</span><span class="badge">Info</span></a>
+        <a href="scheduling.html" class="btn justify-between"><span>Scheduling</span><span class="badge">Tasks</span></a>
+        <a href="progress.html" class="btn justify-between"><span>Progress</span><span class="badge">% Done</span></a>
+        <a href="costTracking.html" class="btn justify-between"><span>Cost Tracking</span><span class="badge">Budget</span></a>
+        <a href="reports.html" class="btn justify-between"><span>Reports</span><span class="badge">PDF/CSV</span></a>
+        <a href="settings.html" class="btn justify-between"><span>Settings</span><span class="badge">Settings</span></a>
+      </nav>
+
+      <div class="mt-8">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Add Widget</h2>
+        <div class="mt-2 grid gap-2"> 
+          <button class="btn btn-primary" onclick="addProjectOverview()">Project Overview</button>
+          <button class="btn btn-primary" onclick="addWidget('progress')">Progress Donut</button>
+          <button class="btn btn-primary" onclick="addWidget('cost-pie')">Cost Breakdown (Pie)</button>
+          <button class="btn btn-primary" onclick="addWidget('cost-trend')">Monthly Cost Trend</button>
+          <button class="btn btn-primary" onclick="addWidget('tasks')">Tasks List</button>
+          <button class="btn btn-primary" onclick="addWidget('image')">Image Widget</button>
+          <button class="btn btn-primary" onclick="addWidget('custom')">Custom Widget</button>
+          <button class="btn btn-primary" onclick="addWidget('kpi')">KPI Card</button>
+          <button class="btn btn-primary" onclick="addWidget('notes')">Notes</button>
+        </div>
+      </div>
+    </aside>
+    <!-- Main -->
+    <main class="pt-20 p-5 overflow-auto">
+
+      <div class="grid-stack"></div>  
+    </main>
+  </div>
+
+      <!-- Optimized Collapsible Control Panel -->
+      <div class="fixed bottom-0 right-0 m-4 w-64 bg-white rounded-lg shadow-lg p-4 z-50">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-lg font-semibold">Controls</h3>
+          <button class="btn btn-secondary" onclick="document.querySelector('.control-panel').classList.toggle('hidden')">
+            <span class="material-icons">settings</span>
+          </button>
+        </div>
+        <div class="control-panel">
+          <button id="saveLayoutBtn" class="btn btn-primary" title="Save layout to your browser">Save Layout</button>
+          <button id="loadLayoutBtn" class="btn" title="Load layout from your browser">Load</button>
+          <button id="clearLayoutBtn" class="btn" title="Clear saved layout">Clear</button>
+        </div>
+      </div>
+      <!-- Notes Modal -->
+      <div id="notes-modal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+        <div class="bg-white p-6 rounded shadow-lg w-96">
+          <h3 id="notes-title" class="text-lg font-bold mb-2">Notes</h3>
+          <textarea id="notes-textarea" class="w-full h-40 border rounded p-2"></textarea>
+          <div class="flex justify-end mt-4 space-x-2">
+            <button onclick="closeNotes()" class="px-4 py-2 bg-gray-300 rounded">Cancel</button>
+            <button onclick="saveNotes()" class="px-4 py-2 bg-blue-500 text-white rounded">Save</button>
+          </div>
+        </div>
+      </div>
+
+  </div>
+
+  <!-- Gridstack + libs -->
+  <script src="https://cdn.jsdelivr.net/npm/gridstack@10.1.2/dist/gridstack-all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // ---------- Demo Data ----------
+    const demo = {
+      kpis: [
+        { label: 'Budget Used', value: 42, suffix: '%', hint: '₱50.4M / ₱120M' },
+        { label: 'Time Elapsed', value: 55, suffix: '%', hint: 'Jan–Aug 2025' },
+        { label: 'Work Completed', value: 48, suffix: '%', hint: 'Current S-Curve' },
+      ],
+      costBreakdown: {
+        labels: ['Labor', 'Materials', 'Equipment', 'Subcontract', 'Misc'],
+        data: [28, 38, 18, 12, 4]
+      },
+      monthlyCost: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        data: [6.1, 7.2, 8.5, 9.0, 11.2, 12.4, 10.1, 8.9, 9.8, 10.7, 11.9, 14.2]
+      },
+      tasks: [
+        { name: 'Mobilization & Site Setup', due: '2025-01-15', status: 'Done' },
+        { name: 'Foundation Works', due: '2025-03-10', status: 'In Progress' },
+        { name: 'Structural Frame', due: '2025-06-30', status: 'In Progress' },
+        { name: 'MEP Rough-ins', due: '2025-08-20', status: 'At Risk' },
+        { name: 'Envelope & Roofing', due: '2025-10-15', status: 'Pending' },
+      ],
+    };
+
+    // ---------- Grid Init ----------
+    const grid = GridStack.init({
+      column: 12,
+      cellHeight: 110,
+      minRow: 1,
+      float: true,
+      margin: 8,
+      resizable: { handles: 'se' }
+    });
+
+    const chartRegistry = new Map();
+
+    grid.on('resizestop', (e, el) => {
+      const id = el.getAttribute('id');
+      const c = chartRegistry.get(id);
+      if (c) requestAnimationFrame(() => c.resize());
+    });
+
+    const uid = (p='w') => `${p}-${Math.random().toString(36).slice(2,8)}`;
+
+    function makeItem(title, innerHTML) {
+      const id = uid('item');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'grid-stack-item';
+      wrapper.id = id;
+      wrapper.innerHTML = `
+        <div class="grid-stack-item-content">
+          <div class="flex items-center justify-between pb-2 border-b border-gray-100 gs-handle-title">
+            <h3 class="font-medium">${title}</h3>
+            <div class="flex items-center gap-1">
+              <button class="btn text-xs" title="Edit (demo)">Edit</button>
+              <button class="btn text-xs" title="Remove" data-action="remove">Remove</button>
+            </div>
+          </div>
+          <div class="pt-3">${innerHTML}</div>
+        </div>`;
+
+      wrapper.querySelector('[data-action="remove"]').addEventListener('click', () => {
+        const chart = chartRegistry.get(id);
+        if (chart) { chart.destroy(); chartRegistry.delete(id); }
+        grid.removeWidget(wrapper);
+      });
+      return wrapper;
+    }
+
+    function addWidget(type, opts={}) {
+      switch(type) {
+        case 'kpi': return addKPI(opts);
+        case 'progress': return addProgressDonut(opts);
+        case 'cost-pie': return addCostPie(opts);
+        case 'cost-trend': return addCostTrend(opts);
+        case 'tasks': return addTasks(opts);
+        case 'image': return makeItem('Image Widget', `<img src="https://via.placeholder.com/300x200" alt="Placeholder Image" class="w-full h-full object-cover rounded">`);
+        case 'custom': return makeItem('Custom Widget', `<div class="p-4 bg-gray-100 rounded">Custom content goes here</div>`);
+        case 'notes': return makeItem('Notes', `
+          <div class="p-4">
+            <textarea class="w-full h-32 border rounded p-2" placeholder="Add your notes here..."></textarea>
+            <div class="flex justify-end mt-2">
+              <button onclick="openNotes('${uid('notes')}')" class="btn btn-primary">Open Notes</button>
+            </div>
+          </div>`);
+      }
+    }
+
+    function addKPI({ label, value, suffix, hint }={}) {
+      const k = { ...(demo.kpis[Math.floor(Math.random()*demo.kpis.length)]), label, value, suffix, hint };
+      const el = makeItem('KPI', `
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm text-gray-500">${k.label}</div>
+            <div class="kpi">${k.value}<span class="text-lg align-top">${k.suffix||''}</span></div>
+            <div class="text-xs text-gray-500 mt-1">${k.hint||''}</div>
+          </div>
+          <div class="text-right">
+            <div class="badge">Updated just now</div>
+          </div>
+        </div>`);
+      grid.addWidget(el, {x:0, y:0, w:3, h:2});
+      return el;
+    }
+
+    function addProgressDonut({ value=demo.kpis[2].value }={}) {
+      const canvasId = uid('c');
+      const el = makeItem('Project Progress', `<canvas id="${canvasId}"></canvas>`);
+      grid.addWidget(el, {x:3, y:0, w:3, h:3});
+      const ctx = document.getElementById(canvasId);
+      const chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: ['Completed','Remaining'], datasets: [{ data: [value, 100-value] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, cutout: '65%' }
+      });
+      chartRegistry.set(el.id, chart);
+      return el;
+    }
+
+    function addCostPie() {
+      const canvasId = uid('c');
+      const el = makeItem('Cost Breakdown', `<canvas id="${canvasId}"></canvas>`);
+      grid.addWidget(el, {x:6, y:0, w:3, h:3});
+      const ctx = document.getElementById(canvasId);
+      const chart = new Chart(ctx, {
+        type: 'pie',
+        data: { labels: demo.costBreakdown.labels, datasets: [{ data: demo.costBreakdown.data }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+      chartRegistry.set(el.id, chart);
+      return el;
+    }
+
+    function addCostTrend() {
+      const canvasId = uid('c');
+      const el = makeItem('Monthly Cost Trend (₱M)', `<canvas id="${canvasId}"></canvas>`);
+      grid.addWidget(el, {x:0, y:3, w:6, h:3});
+      const ctx = document.getElementById(canvasId);
+      const chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: demo.monthlyCost.labels, datasets: [{ label: 'Actual', data: demo.monthlyCost.data, tension: 0.3, fill: false }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+      });
+      chartRegistry.set(el.id, chart);
+      return el;
+    }
+
+    function addTasks() {
+      const el = makeItem('Tasks & Deadlines', `
+        <ul class="divide-y divide-gray-100">
+          ${demo.tasks.map(t => `
+            <li class="py-2 flex items-center justify-between">
+              <div>
+                <div class="font-medium">${t.name}</div>
+                <div class="text-xs text-gray-500">Due: ${t.due}</div>
+              </div>
+              <span class="badge ${t.status==='At Risk' ? 'bg-yellow-100' : t.status==='Done' ? 'bg-green-100' : ''}">${t.status}</span>
+            </li>`).join('')}
+        </ul>`);
+      grid.addWidget(el, {x:6, y:3, w:6, h:4});
+      return el;
+    }
+
+    // ---------- Layout Persistence ----------
+    const STORAGE_KEY = 'gridstack-layout';
+
+    document.getElementById('saveLayoutBtn').addEventListener('click', () => {
+      const layout = grid.save(true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(layout));
+      alert('Layout saved to your browser!');
+    });
+    // Load saved layout
+    document.getElementById('loadLayoutBtn').addEventListener('click', () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        grid.removeAll();
+        grid.load(JSON.parse(saved));
+        alert('Layout loaded from your browser!');
+      } else {
+        alert('No saved layout found.');
+      }
+    });
+    // Clear saved layout
+    document.getElementById('clearLayoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      alert('Saved layout cleared!');
+    });
+
+    // Toggle notification dropdown
+    document.getElementById("notifBtn").addEventListener("click", () => {
+      document.getElementById("notifDropdown").classList.toggle("hidden");
+    });
+
+    document.getElementById("notifList").addEventListener("click", (e) => {
+      if (e.target.tagName === "LI") {
+        e.target.classList.toggle("bg-gray-100");
+      }
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", (e) => {
+      const btn = document.getElementById("notifBtn");
+      const dropdown = document.getElementById("notifDropdown");
+      if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add("hidden");
+      }
+    });
+
+    // ---------- Initial Demo Layout ----------
+    addKPI({ label: 'Budget Used', value: 42, suffix: '%', hint: '₱50.4M / ₱120M' });
+    addKPI({ label: 'Time Elapsed', value: 55, suffix: '%', hint: 'Jan–Aug 2025' });
+    addKPI({ label: 'Work Completed', value: 48, suffix: '%', hint: 'Field reported' });
+    addProgressDonut({ value: 48 });
+    addCostPie();
+    addCostTrend();
+    addTasks();
+
+    async function addProjectOverview() {
+      const res = await fetch('/api/project/overview');
+      const data = await res.json();
+      const content = `
+        <strong>${data.name}</strong><br/>
+        Client: ${data.client}<br/>
+        Manager: ${data.manager}<br/>
+        Location: ${data.location}<br/>
+        Timeline: ${data.timeline}<br/>
+        Status: ${data.status}<br/>
+        Budget: $${data.budget.toLocaleString()}
+      `;
+      const el = grid.addWidget({
+        x:0, y:0, w:6, h:4, content:`
+          <div class="grid-stack-item-content bg-white p-4 rounded shadow">
+            <div class="flex justify-between items-center">
+              <h3 class="text-lg font-bold">Project Overview</h3>
+              <button onclick="openNotes('overview')" class="text-sm text-blue-500">Notes</button>
+            </div>
+            <p id="project-overview">${content}</p>
+          </div>
+        `
+      });
+    }
+
+    // Notes modal logic
+    document.addEventListener('DOMContentLoaded', () => {
+      const notesModal = document.getElementById("notes-modal");
+      const notesTextarea = document.getElementById("notes-textarea");
+      const notesTitle = document.getElementById("notes-title");
+
+      // Close modal on outside click
+      window.addEventListener("click", (event) => {
+        if (event.target === notesModal) {
+          notesModal.classList.add("hidden");
+        }
+      });
+    });
+
+    // Save notes to localStorage
+    document.getElementById("notes-textarea").addEventListener("input", (event) => {
+      const text = event.target.value;
+      if (currentWidgetId) {
+        localStorage.setItem(`note_${currentWidgetId}`, text);
+      }
+    });
+
+    function addImageWidget() {
+      const el = makeItem('Image Widget', `<img src="https://via.placeholder.com/300x200" alt="Placeholder Image" class="w-full h-full object-cover rounded">`);
+      grid.addWidget(el, {x:0, y:0, w:3, h:2});
+      return el;
+    }
+
+    function addCustomWidget() {
+      const el = makeItem('Custom Widget', `<div class="p-4 bg-gray-100 rounded">Custom content goes here</div>`);
+      grid.addWidget(el, {x:3, y:0, w:3, h:2});
+      return el;
+    }
+
+    function addNotesWidget() {
+      const el = makeItem('Notes', `
+        <div class="p-4">
+          <textarea class="w-full h-32 border rounded p-2" placeholder="Add your notes here..."></textarea>
+          <div class="flex justify-end mt-2">
+            <button onclick="openNotes('${uid('notes')}')" class="btn btn-primary">Open Notes</button>
+          </div>
+        </div>`);
+      grid.addWidget(el, {x:6, y:0, w:6, h:4});
+      return el;
+    }
+
+    let currentWidgetId = null;
+    function openNotes(widgetId) {
+      currentWidgetId = widgetId;
+      const note = localStorage.getItem(`note_${widgetId}`) || "";
+      document.getElementById("notes-textarea").value = note;
+      document.getElementById("notes-title").innerText = "Notes for " + widgetId;
+      document.getElementById("notes-modal").classList.remove("hidden");
+    }
+    function closeNotes() {
+      document.getElementById("notes-modal").classList.add("hidden");
+      currentWidgetId = null;
+    }
+    function saveNotes() {
+      const text = document.getElementById("notes-textarea").value;
+      if (currentWidgetId) {
+        localStorage.setItem(`note_${currentWidgetId}`, text);
+      }
+      closeNotes();
+    }
+  </script>
+
+</body>
+</html>

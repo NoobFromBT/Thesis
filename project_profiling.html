@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Profiling – POWERMASON SOLAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { overflow: hidden; background: #f9fafb; }
+    .app-shell { height: 100vh; }
+    .sidebar { width: 280px; overflow-y: auto; overflow-x: hidden; }
+    .toolbar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(4px); background: rgba(255,255,255,0.7); border-bottom: 1px solid #f3f4f6; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; border-radius:1rem; border:1px solid #e5e7eb; padding:.5rem .75rem; font-size:.875rem; transition: background .2s, transform .1s; }
+    .btn:hover { background:#f3f4f6; }
+    .card { background:#fff; border:1px solid #f3f4f6; border-radius:1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .badge { display:inline-flex; align-items:center; border-radius:9999px; padding:.125rem .5rem; font-size:.75rem; font-weight:500; background:#f3f4f6; }
+    table thead th { position: sticky; top: 0; background: #fff; }
+  </style>
+  
+</head>
+
+<body class="text-gray-800">
+  <div class="app-shell grid grid-cols-[280px_1fr] grid-rows-[auto_1fr]">
+    <header class="toolbar col-span-2 flex items-center justify-between px-5 py-3 bg-white">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-xl bg-orange-600"></div>
+        <h1 class="text-xl font-semibold tracking-tight">POWERMASON SOLAR</h1>
+        <span class="badge">Project Monitoring System</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="relative">
+          <button id="notifBtn" class="relative focus:outline-none">
+            <span class="material-icons text-gray-600">notifications</span>
+            <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">3</span>
+          </button>
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white shadow-lg rounded-lg border border-gray-200 z-50">
+            <div class="p-3 border-b font-semibold">Notifications</div>
+            <ul id="notifList" class="max-h-64 overflow-y-auto">
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">🔧 Task "Foundation Works" updated</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">📊 Monthly cost report ready</li>
+              <li class="px-4 py-2 text-sm hover:bg-gray-50">✅ Milestone achieved: 50% completion</li>
+            </ul>
+            <div class="p-2 text-center text-sm text-blue-600 border-t cursor-pointer hover:bg-gray-50">View All</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-1 text-sm text-gray-500">
+          <span class="font-medium">Account:</span>
+          <span id="accountName">Project Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="sidebar row-span-2 pt-20 px-4 border-r border-gray-200 bg-white">
+      <nav class="flex flex-col gap-2">
+        <h2 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Modules</h2>
+        <a href="dashboard.html" class="btn justify-between"><span>Dashboard</span><span class="badge">Drag & Drop</span></a>
+        <a href="project_profiling.html" class="btn justify-between"><span>Project Profiling</span><span class="badge">Info</span></a>
+        <a href="scheduling.html" class="btn justify-between"><span>Scheduling</span><span class="badge">Tasks</span></a>
+        <a href="progress.html" class="btn justify-between"><span>Progress</span><span class="badge">% Done</span></a>
+        <a href="costTracking.html" class="btn justify-between"><span>Cost Tracking</span><span class="badge">Budget</span></a>
+        <a href="reports.html" class="btn justify-between"><span>Reports</span><span class="badge">PDF/CSV</span></a>
+        <a href="settings.html" class="btn justify-between"><span>Settings</span><span class="badge">Settings</span></a>
+      </nav>
+    </aside>
+
+    <main class="pt-20 p-5 overflow-auto">
+      <div class="max-w-7xl mx-auto space-y-6">
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-semibold">Add / Edit Project</h2>
+            <div class="flex gap-2">
+              <button id="resetForm" class="btn">Reset</button>
+              <button id="saveProject" class="btn bg-indigo-50 border-indigo-200">Save Project</button>
+            </div>
+          </div>
+          <form id="projectForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="hidden" id="projectId" />
+            <label class="text-sm">Project Name
+              <input id="name" class="w-full border rounded-lg p-2" placeholder="Riverside Depot" required>
+            </label>
+            <label class="text-sm">Client
+              <input id="client" class="w-full border rounded-lg p-2" placeholder="ABC Logistics">
+            </label>
+            <label class="text-sm">Manager
+              <input id="manager" class="w-full border rounded-lg p-2" placeholder="Engr. Cruz">
+            </label>
+            <label class="text-sm">Location
+              <input id="location" class="w-full border rounded-lg p-2" placeholder="Laguna, PH">
+            </label>
+            <label class="text-sm">Budget (₱)
+              <input id="budget" type="number" min="0" class="w-full border rounded-lg p-2" placeholder="120000000">
+            </label>
+            <label class="text-sm">Timeline
+              <input id="timeline" class="w-full border rounded-lg p-2" placeholder="Jan–Dec 2025">
+            </label>
+            <label class="text-sm">Status
+              <select id="status" class="w-full border rounded-lg p-2">
+                <option>Planning</option><option>Active</option><option>On Hold</option><option>Completed</option>
+              </select>
+            </label>
+            <label class="text-sm md:col-span-3">Description
+              <textarea id="description" class="w-full border rounded-lg p-2" rows="2" placeholder="Short description..."></textarea>
+            </label>
+          </form>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-semibold">Projects</h2>
+            <div class="flex gap-2">
+              <button id="exportProjectsCsv" class="btn">Export CSV</button>
+            </div>
+          </div>
+          <div class="overflow-auto max-h-[50vh]">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left border-b">
+                  <th class="p-2">Name</th><th class="p-2">Client</th><th class="p-2">Manager</th>
+                  <th class="p-2">Location</th><th class="p-2">Budget</th><th class="p-2">Timeline</th>
+                  <th class="p-2">Status</th><th class="p-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="projectsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pms-projects';
+    const $ = (id) => document.getElementById(id);
+
+    function getProjects() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+    function setProjects(arr) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    function clearForm() {
+      ['projectId','name','client','manager','location','budget','timeline','status','description'].forEach(id => $(id).value = '');
+      $('status').value = 'Planning';
+    }
+
+    function fillForm(p) {
+      $('projectId').value = p.id;
+      $('name').value = p.name || '';
+      $('client').value = p.client || '';
+      $('manager').value = p.manager || '';
+      $('location').value = p.location || '';
+      $('budget').value = p.budget || '';
+      $('timeline').value = p.timeline || '';
+      $('status').value = p.status || 'Planning';
+      $('description').value = p.description || '';
+    }
+
+    function renderTable() {
+      const tbody = $('projectsTbody');
+      const data = getProjects();
+      tbody.innerHTML = data.map(p => `
+        <tr class="border-b">
+          <td class="p-2">${p.name||''}</td>
+          <td class="p-2">${p.client||''}</td>
+          <td class="p-2">${p.manager||''}</td>
+          <td class="p-2">${p.location||''}</td>
+          <td class="p-2">₱${(Number(p.budget)||0).toLocaleString()}</td>
+          <td class="p-2">${p.timeline||''}</td>
+          <td class="p-2"><span class="badge">${p.status||''}</span></td>
+          <td class="p-2">
+            <button class="btn text-xs" onclick='editProject("${p.id}")'>Edit</button>
+            <button class="btn text-xs" onclick='deleteProject("${p.id}")'>Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCsv() {
+      const rows = [['Name','Client','Manager','Location','Budget','Timeline','Status','Description']];
+      getProjects().forEach(p => rows.push([p.name,p.client,p.manager,p.location,p.budget,p.timeline,p.status,p.description]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'projects.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function editProject(id) {
+      const data = getProjects();
+      const p = data.find(x => x.id === id);
+      if (p) fillForm(p);
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function deleteProject(id) {
+      if (!confirm('Delete this project?')) return;
+      setProjects(getProjects().filter(p => p.id !== id));
+      renderTable();
+    }
+
+    $('resetForm').addEventListener('click', clearForm);
+    $('saveProject').addEventListener('click', () => {
+      const p = {
+        id: $('projectId').value || crypto.randomUUID(),
+        name: $('name').value.trim(),
+        client: $('client').value.trim(),
+        manager: $('manager').value.trim(),
+        location: $('location').value.trim(),
+        budget: Number($('budget').value || 0),
+        timeline: $('timeline').value.trim(),
+        status: $('status').value,
+        description: $('description').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      if (!p.name) { alert('Project name is required'); return; }
+      const data = getProjects();
+      const idx = data.findIndex(x => x.id === p.id);
+      if (idx >= 0) data[idx] = p; else data.push(p);
+      setProjects(data);
+      clearForm();
+      renderTable();
+      alert('Saved!');
+    });
+    $('exportProjectsCsv').addEventListener('click', exportCsv);
+
+    // init
+    renderTable();
+  </script>
+
+  <script>
+    // Notifications dropdown logic shared
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('notifBtn');
+      const dd = document.getElementById('notifDropdown');
+      if (!btn || !dd) return;
+      if (btn.contains(e.target)) dd.classList.toggle('hidden');
+      else if (dd && !dd.contains(e.target)) dd.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
